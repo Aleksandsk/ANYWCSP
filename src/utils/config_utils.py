@@ -43,6 +43,13 @@ def use_tsp_objective(config):
     return get_tsp_objective_config(config)['enabled']
 
 
+def use_diagnostics(config):
+    enabled = config.get('diagnostics', False)
+    if not isinstance(enabled, bool):
+        raise ValueError('diagnostics must be a JSON boolean (true or false).')
+    return enabled
+
+
 def dataset_from_config(data_config, num_samples=1000):
     if 'FILES' in data_config:
         dataset = File_Dataset(**data_config['FILES'])

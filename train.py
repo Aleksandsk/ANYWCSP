@@ -11,6 +11,7 @@ from src.utils.assignment_logging import (
     best_training_assignments,
     save_assignment_history,
 )
+from src.utils.training_diagnostics import TrainingDiagnostics, validate_diagnostics_config
 from src.model.model import ANYCSP
 from src.model.loss import reinforce_loss
 from src.csp.csp_data import CSP_Data
@@ -19,6 +20,7 @@ from argparse import ArgumentParser
 from tqdm import tqdm
 import json
 import os
+import time
 
 
 torch.multiprocessing.set_sharing_strategy('file_system')
@@ -88,7 +90,7 @@ def save_epoch_history(results_path, metadata, epoch_history):
         )
 
 
-def train_epoch(assignment_records=None):
+def train_epoch(assignment_records=None, diagnostic_epoch=None):
     model.train()
     unsat_list = []
     unsat_ratio_list = []
@@ -114,18 +116,35 @@ def train_epoch(assignment_records=None):
                 config['T_train'],
                 return_log_probs=True,
                 return_all_unsat=True,
-                return_all_assignments=True
+                return_all_assignments=True,
+                collect_diagnostics=diagnostic_epoch is not None,
             )
 
-            loss = reinforce_loss(data, config)
+            if diagnostic_epoch is None:
+                loss = reinforce_loss(data, config)
+            else:
+                loss, loss_components = reinforce_loss(data, config, return_components=True)
 
         scaler.scale(loss).backward()
         scaler.unscale_(opt)
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=False)
+        gradient_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=False)
+
+        if diagnostic_epoch is not None:
+            parameters_before = diagnostic_epoch.snapshot_parameters(model)
+            learning_rate = opt.param_groups[0]['lr']
+            scale_before = scaler.get_scale()
 
         scaler.step(opt)
         scaler.update()
         scheduler.step()
+
+        if diagnostic_epoch is not None:
+            diagnostic_epoch.record_update(
+                model, parameters_before, gradient_norm, learning_rate,
+                scale_before, scaler.get_scale(),
+            )
+            del parameters_before
+            diagnostic_epoch.record_batch(data, loss_components)
 
         best_unsat = data.best_num_unsat.view(-1)
         unsat_ratio = best_unsat / data.batch_num_cst.view(-1)
@@ -187,6 +206,8 @@ def train_epoch(assignment_records=None):
                 'tsp_missing_edge_penalty': mean_or_none(total_missing_edge, total_count),
             }
         )
+    if diagnostic_epoch is not None:
+        diagnostic_epoch.train_seconds = time.perf_counter() - diagnostic_epoch.started
     return metrics
 
 
@@ -263,6 +284,7 @@ if __name__ == '__main__':
         args.config = os.path.join(args.model_dir, 'config.json')
 
     config = read_config(args.config)
+    diagnostics_enabled = validate_diagnostics_config(config)
 
     if args.pretrained_dir is None:
         model = ANYCSP(args.model_dir, config)
@@ -290,6 +312,7 @@ if __name__ == '__main__':
             collate_fn=CSP_Data.collate
         )
     else:
+        val_data = None
         val_loader = None
 
     opt = torch.optim.Adam(model.parameters(), lr=config['lr'], weight_decay=config['weight_decay'])
@@ -311,6 +334,12 @@ if __name__ == '__main__':
         'pretrained_dir': args.pretrained_dir,
     }
     epoch_history = load_epoch_history(results_path) if args.pretrained_dir is not None else []
+    diagnostics = (
+        TrainingDiagnostics(results_path, config, model, train_data, val_data, args.seed, args.pretrained_dir, vars(args))
+        if diagnostics_enabled else None
+    )
+    if diagnostics is not None:
+        print(f'Training diagnostics: {diagnostics.path}')
     save_epoch_history(results_path, results_metadata, epoch_history)
     assignment_path = assignment_file_path(results_path) if use_tsp_objective(config) else None
     if assignment_path is not None:
@@ -335,7 +364,8 @@ if __name__ == '__main__':
             [] if assignment_path is not None and epoch_number % ASSIGNMENT_INTERVAL_EPOCHS == 0
             else None
         )
-        train_metrics = train_epoch(assignment_records=assignment_records)
+        diagnostic_epoch = diagnostics.begin_epoch(epoch_number, model.global_step) if diagnostics is not None else None
+        train_metrics = train_epoch(assignment_records=assignment_records, diagnostic_epoch=diagnostic_epoch)
         epoch_record = {
             'epoch': int(epoch_number),
             'train': train_metrics,
@@ -385,3 +415,5 @@ if __name__ == '__main__':
         model.save_model(name='last')
         save_opt_states(model.model_dir)
         save_epoch_history(results_path, results_metadata, epoch_history)
+        if diagnostics is not None:
+            diagnostics.finish_epoch(diagnostic_epoch, model, train_metrics['loss'])

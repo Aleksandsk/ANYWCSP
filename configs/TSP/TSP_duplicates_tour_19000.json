@@ -7,6 +7,7 @@
     "fix_first_var": true,
     "weight_all_diff_reward": false,
     "initialize_all_diff": false,
+    "diagnostics": true,
     "tsp_objective": {
         "enabled": true,
         "use_duplicate_penalty": true,

@@ -368,6 +368,17 @@ class CSP_Data:
             idx = torch.multinomial(dense_probs, 1)
             idx += self.var_off.view(-1, 1)
 
+            if getattr(self, '_diagnostic_entropies', None) is not None:
+                # Reuse the actual sampling probabilities; do not sample again.
+                entropy = -(dense_probs * dense_probs.clamp_min(1e-38).log()).sum(dim=1)
+                entropy /= self.domain_size.float().log().clamp_min(1e-12)
+                free = torch.ones_like(entropy)
+                if fixed_var_idx is not None:
+                    free[fixed_var_idx] = 0.0
+                entropy = scatter_sum(entropy * free, self.batch, dim=0, dim_size=self.batch_size)
+                count = scatter_sum(free, self.batch, dim=0, dim_size=self.batch_size)
+                self._diagnostic_entropies.append(entropy / count.clamp_min(1.0))
+
             assignment = torch.zeros((self.num_val, 1), dtype=torch.float32, device=self.device)
             assignment[idx.view(-1)] = 1.0
 

@@ -40,7 +40,7 @@ def reward_tsp_objective(data, improve=True):
         return reward
 
 
-def reinforce_loss(data, config):
+def reinforce_loss(data, config, return_components=False):
     # get reward in each step t
     assert config['reward'] in {'improve', 'quality'}
     if use_tsp_objective(config):
@@ -63,4 +63,10 @@ def reinforce_loss(data, config):
 
     # loss term for the SGD optimizer
     loss = - (data.all_log_probs * return_disc).mean()
+    if return_components:
+        return loss, {
+            'reward': reward.detach(),
+            'discounted_return': return_disc.detach(),
+            'negative_log_probability': -data.all_log_probs.detach(),
+        }
     return loss

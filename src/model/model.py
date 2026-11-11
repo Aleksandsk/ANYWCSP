@@ -174,14 +174,21 @@ class ANYCSP(Module):
             return_all_unsat=False,
             verbose=False,
             keep_time=False,
-            timeout=None
+            timeout=None,
+            collect_diagnostics=False
     ):
+        # No diagnostic tensors or extra sampling when the option is disabled.
+        data._diagnostic_entropies = None
         data.init_adj()
         data.init_constraint_weights(weight_all_diff=self.weight_all_diff_reward)
 
         # initialize first assignment and states
         fixed_var_idx, fixed_val_idx = self.init_fixed_first_var(data)
         assignment, num_unsat = self.init_assignment(data, fixed_var_idx, fixed_val_idx)
+        if collect_diagnostics:
+            if self.sampling != 'global':
+                raise ValueError('Sampling diagnostics currently require sampling="global".')
+            data._diagnostic_entropies = []
         h_val = self.h_val_init.tile(data.num_val, 1)
 
         data.best_num_unsat = num_unsat.min(dim=1)[0]
@@ -264,6 +271,9 @@ class ANYCSP(Module):
 
         if return_log_probs:
             data.all_log_probs = torch.cat(log_prob_list, dim=1)
+        if collect_diagnostics:
+            data.diagnostic_entropy = torch.stack(data._diagnostic_entropies, dim=1)
+        data._diagnostic_entropies = None
         if return_all_assignments:
             data.all_assignments = torch.cat(assignment_list, dim=1)
         if return_all_unsat:
