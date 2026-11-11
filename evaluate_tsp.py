@@ -74,7 +74,7 @@ def load_checkpoint(model_dir, checkpoint_name, device):
     return model.to(device).eval()
 
 
-def summarize_trajectory(data):
+def summarize_trajectory(data, include_trajectory=False):
     """Select the earliest objective minimum and the cheapest valid tour separately."""
     histories = {
         name: getattr(data, attr).detach().cpu().view(-1)
@@ -110,15 +110,32 @@ def summarize_trajectory(data):
         int(feasible_steps[histories['tsp_tour_cost'][feasible_steps].argmin()])
         if len(feasible_steps) else None
     )
-    return {
+    result = {
         'best_objective': record(best_step),
         'best_feasible': record(best_feasible_step) if best_feasible_step is not None else None,
         'first_feasible_step': int(feasible_steps[0]) if len(feasible_steps) else None,
         'feasible_steps': len(feasible_steps),
     }
+    if include_trajectory:
+        trajectory = []
+        best_so_far = float('inf')
+        previous = None
+        for step in range(assignments.shape[1]):
+            entry = record(step)
+            entry['changed_variables'] = (
+                sum(a != b for a, b in zip(entry['assignment'], previous))
+                if previous is not None else None
+            )
+            entry['new_best_objective'] = entry['tsp_objective'] < best_so_far
+            best_so_far = min(best_so_far, entry['tsp_objective'])
+            entry['best_objective_so_far'] = best_so_far
+            trajectory.append(entry)
+            previous = entry['assignment']
+        result['trajectory'] = trajectory
+    return result
 
 
-def evaluate_run(model, instance, seed, network_steps, device):
+def evaluate_run(model, instance, seed, network_steps, device, include_trajectory=False):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -144,7 +161,7 @@ def evaluate_run(model, instance, seed, network_steps, device):
         'num_cities': int(data.num_var),
         'network_steps': int(data.num_steps),
         'inference_seconds': elapsed,
-        **summarize_trajectory(data),
+        **summarize_trajectory(data, include_trajectory=include_trajectory),
     }
 
 
