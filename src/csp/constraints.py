@@ -304,6 +304,8 @@ class Constraint_Data_TSP_Edge(Constraint_Data_Base):
             self.pair_exists = self.pair_exists.unsqueeze(0).repeat(num_cst, 1, 1)
         if self.pair_cost.dim() == 2:
             self.pair_cost = self.pair_cost.unsqueeze(0).repeat(num_cst, 1, 1)
+        # Most expensive edge of the instance of each constraint.
+        self.cost_scale = self.pair_cost.amax(dim=(1, 2)).clamp_min(1.0e-8)
 
         if cst_var_edges is None:
             cst_idx = torch.arange(num_cst, dtype=torch.int64)
@@ -353,6 +355,7 @@ class Constraint_Data_TSP_Edge(Constraint_Data_Base):
         self.dst_var_idx = self.dst_var_idx.to(device)
         self.pair_exists = self.pair_exists.to(device)
         self.pair_cost = self.pair_cost.to(device)
+        self.cost_scale = self.cost_scale.to(device)
         self.edge_side = self.edge_side.to(device)
         self.edge_city = self.edge_city.to(device)
         self.val_var_idx = self.val_var_idx.to(device)
@@ -433,7 +436,8 @@ class Constraint_Data_TSP_Edge(Constraint_Data_Base):
 
         exists = self.pair_exists[edge_cst, from_city, to_city].long()
         self.LE = (1 - exists) if self.le_marks_violation else exists
-        self.edge_cost = self.pair_cost[edge_cst, from_city, to_city].float()
+        # Relative to the most expensive edge of the instance, so it lies in [0, 1] for every instance size.
+        self.edge_cost = self.pair_cost[edge_cst, from_city, to_city].float() / self.cost_scale[edge_cst]
 
     def is_sat(self, assignment, update_val_comp=False):
         value_idx = self._value_idx(assignment)

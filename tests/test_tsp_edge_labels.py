@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTANCE = str(sorted((ROOT / 'data/TravellingSalesman-m1-n15').glob('*.xml'))[0])
 # City 1 is repeated and city 2 is unused, so both all_diff labels occur.
 ASSIGNMENT = [10, 8, 7, 3, 6, 12, 1, 9, 1, 14, 0, 11, 13, 5, 4]
+# Configs of runs that turn the key on. Every other shipped config keeps it off.
+LE_VIOLATION_CONFIGS = {'TSP_duplicates_tour_mul_19000.json', 'TSP_duplicates_tour_cat_19000.json'}
 
 
 def small_config(**overrides):
@@ -45,9 +47,12 @@ def satisfied_if_chosen(data):
 
 
 class TspEdgeLabelTests(unittest.TestCase):
-    def test_key_is_off_in_shipped_configs_and_when_missing(self):
+    def test_key_in_shipped_configs_and_off_when_missing(self):
+        names = {path.name for path in (ROOT / 'configs/TSP').glob('*.json')}
+        self.assertTrue(LE_VIOLATION_CONFIGS <= names)
         for path in sorted((ROOT / 'configs/TSP').glob('*.json')):
-            self.assertIs(json.loads(path.read_text())['tsp_edge_le_violation'], False, path.name)
+            expected = path.name in LE_VIOLATION_CONFIGS
+            self.assertIs(json.loads(path.read_text())['tsp_edge_le_violation'], expected, path.name)
         config = small_config()
         del config['tsp_edge_le_violation']  # Checkpoints saved before the key existed.
         self.assertIs(ANYCSP('unused-test-model', config).config['tsp_edge_le_violation'], False)

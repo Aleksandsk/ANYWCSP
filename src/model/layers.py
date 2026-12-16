@@ -1,12 +1,19 @@
 import torch
-from torch.nn import Module, Linear, Sequential, LayerNorm, ReLU
+from torch.nn import Module, Linear, Sequential, LayerNorm, ReLU, Parameter
 from torch_geometric.utils import scatter
 
 
+# Values of the config key 'cost_in_messages': how the edge cost enters the messages
+# that travel from constraints to values.
+COST_IN_MESSAGES = ('none', 'mul', 'mul_gain', 'cat')
+
+
 # general aggregation method with/without sparse_coo installation
-def aggregate(msg, out_idx, in_idx, dim_size, aggr):
-    
-    return scatter(msg[out_idx], in_idx, dim=0, dim_size=dim_size, reduce=aggr )
+def aggregate(msg, out_idx, in_idx, dim_size, aggr, edge_fn=None):
+    edge_msg = msg[out_idx]  # one message per edge
+    if edge_fn is not None:
+        edge_msg = edge_fn(edge_msg)
+    return scatter(edge_msg, in_idx, dim=0, dim_size=dim_size, reduce=aggr)
 
 class Val2Cst_Layer(Module):
 
@@ -72,6 +79,32 @@ class Cst2Val_Layer(Module):
             LayerNorm(self.hidden_dim)
         )
 
+        self.cost_in_messages = config.get('cost_in_messages', 'none')
+        if self.cost_in_messages not in COST_IN_MESSAGES:
+            raise ValueError(f'cost_in_messages must be one of {", ".join(COST_IN_MESSAGES)}.')
+        if self.cost_in_messages == 'mul_gain':
+            # gamma: starts at zero, so the layer starts out equal to 'none'
+            self.cost_gain = Parameter(torch.zeros(self.hidden_dim))
+        elif self.cost_in_messages == 'cat':
+            # W
+            self.cost_enc = Sequential(
+                Linear(self.hidden_dim + 1, self.hidden_dim, bias=True),
+                ReLU(),
+                Linear(self.hidden_dim, self.hidden_dim, bias=False),
+                LayerNorm(self.hidden_dim),
+            )
+
+    def cost_edge_fn(self, data):
+        if self.cost_in_messages == 'none':
+            return None
+        # Cost of each edge relative to the most expensive one of its instance, zero on edges without cost.
+        cost = data.edge_cost.view(-1, 1)
+        if self.cost_in_messages == 'mul':
+            return lambda msg: msg * (1.0 + cost.to(msg.dtype))
+        if self.cost_in_messages == 'mul_gain':
+            return lambda msg: msg * (1.0 + cost.to(msg.dtype) * self.cost_gain)
+        return lambda msg: self.cost_enc(torch.cat([msg, cost.to(msg.dtype)], dim=1))
+
     def forward(self, data, x_val, r_cst):
         # Constraints generate msg
         m_cst = self.cst_send(r_cst)
@@ -82,7 +115,7 @@ class Cst2Val_Layer(Module):
         in_idx = data.cst_edges[1]
 
         # Aggregate and update
-        r_val = aggregate(m_cst, out_idx, in_idx, data.num_val, self.aggr)
+        r_val = aggregate(m_cst, out_idx, in_idx, data.num_val, self.aggr, edge_fn=self.cost_edge_fn(data))
         x_val = self.val_rec(x_val + r_val) + x_val
         return x_val
 

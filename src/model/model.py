@@ -22,6 +22,8 @@ class ANYCSP(Module):
         self.config.setdefault('tsp_edge_le_violation', False)
         if not isinstance(self.config['tsp_edge_le_violation'], bool):
             raise ValueError('tsp_edge_le_violation must be a JSON boolean (true or false).')
+        # Validated by Cst2Val_Layer, which is the layer that uses it.
+        self.config.setdefault('cost_in_messages', 'none')
         self.config['tsp_objective'] = get_tsp_objective_config(self.config)
         self.fix_first_var = self.config['fix_first_var']
         self.weight_all_diff_reward = self.config['weight_all_diff_reward']

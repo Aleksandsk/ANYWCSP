@@ -8,6 +8,7 @@
     "weight_all_diff_reward": false,
     "initialize_all_diff": false,
     "tsp_edge_le_violation": false,
+    "cost_in_messages": "none",
     "diagnostics": true,
     "tsp_objective": {
         "enabled": true,
