@@ -88,6 +88,7 @@ def evaluate_probes(model, definitions, epoch, amp_enabled):
                 data = load_xcsp3(definition['instance'])
                 data.to(device)
                 data.init_adj()
+                model.init_edge_labels(data)
                 data.init_constraint_weights(weight_all_diff=model.weight_all_diff_reward)
                 hidden = model.h_val_init.tile(data.num_val, 1)
                 contexts = [definition['initial_assignment']] + definition['forced_prefix']

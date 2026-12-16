@@ -342,6 +342,11 @@ class Constraint_Data_TSP_Edge(Constraint_Data_Base):
         self.val_var_idx = csp_data.var_idx
         self.var_off = csp_data.var_off
 
+        # Edge label polarity. False: LE = 1 if the tour edge exists (value satisfies the constraint).
+        # True: LE = 1 if choosing the value violates the constraint, as in the other constraint types.
+        # Set by the model from the config key 'tsp_edge_le_violation'.
+        self.le_marks_violation = False
+
     def to(self, device):
         super(Constraint_Data_TSP_Edge, self).to(device)
         self.src_var_idx = self.src_var_idx.to(device)
@@ -426,7 +431,8 @@ class Constraint_Data_TSP_Edge(Constraint_Data_Base):
         from_city = torch.where(is_src_side, cand_city.expand_as(other_city), other_city)
         to_city = torch.where(is_src_side, other_city, cand_city.expand_as(other_city))
 
-        self.LE = self.pair_exists[edge_cst, from_city, to_city].long()
+        exists = self.pair_exists[edge_cst, from_city, to_city].long()
+        self.LE = (1 - exists) if self.le_marks_violation else exists
         self.edge_cost = self.pair_cost[edge_cst, from_city, to_city].float()
 
     def is_sat(self, assignment, update_val_comp=False):

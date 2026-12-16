@@ -19,10 +19,14 @@ class ANYCSP(Module):
         self.config.setdefault('fix_first_var', True)
         self.config.setdefault('weight_all_diff_reward', True)
         self.config.setdefault('initialize_all_diff', False)
+        self.config.setdefault('tsp_edge_le_violation', False)
+        if not isinstance(self.config['tsp_edge_le_violation'], bool):
+            raise ValueError('tsp_edge_le_violation must be a JSON boolean (true or false).')
         self.config['tsp_objective'] = get_tsp_objective_config(self.config)
         self.fix_first_var = self.config['fix_first_var']
         self.weight_all_diff_reward = self.config['weight_all_diff_reward']
         self.initialize_all_diff = self.config['initialize_all_diff']
+        self.tsp_edge_le_violation = self.config['tsp_edge_le_violation']
         self.tsp_objective_config = self.config['tsp_objective']
         self.use_tsp_objective = self.tsp_objective_config['enabled']
 
@@ -61,6 +65,12 @@ class ANYCSP(Module):
         model.load_state_dict(state_dict, strict=False)
         model.global_step = state_dict['global_step']
         return model
+
+    def init_edge_labels(self, data):
+        # The message passes read data.LE, so every caller that runs the layers must set
+        # the label polarity before the first constraint_is_sat(..., update_LE=True).
+        if 'tsp_edge' in data.constraints:
+            data.constraints['tsp_edge'].le_marks_violation = self.tsp_edge_le_violation
 
     def init_fixed_first_var(self, data):
         if not self.fix_first_var:
@@ -180,6 +190,7 @@ class ANYCSP(Module):
         # No diagnostic tensors or extra sampling when the option is disabled.
         data._diagnostic_entropies = None
         data.init_adj()
+        self.init_edge_labels(data)
         data.init_constraint_weights(weight_all_diff=self.weight_all_diff_reward)
 
         # initialize first assignment and states

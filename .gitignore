@@ -7,6 +7,7 @@ __pycache__/
 *.md
 *.ipynb
 .ipynb_checkpoints/
+*.html
 
 # # Cluster runtime logs
 # /logs/
@@ -14,3 +15,6 @@ __pycache__/
 *.png
 results/tsp_n30_evaluation/
 results/tsp_n15_analysis_909674_best
+results/entropia_inferencia_972177_best
+Tesis/
+
