@@ -1,0 +1,630 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-17T04:59:40.861817+00:00",
+  "config": {
+    "hidden_dim": 128,
+    "aggr_val2cst": "max",
+    "aggr_cst2val": "max",
+    "aggr_val2var": "max",
+    "sampling": "global",
+    "fix_first_var": true,
+    "weight_all_diff_reward": false,
+    "initialize_all_diff": false,
+    "tsp_edge_le_violation": true,
+    "cost_in_messages": "cat",
+    "diagnostics": true,
+    "tsp_objective": {
+      "enabled": true,
+      "use_duplicate_penalty": true,
+      "use_missing_edge_penalty": false,
+      "use_tour_cost": true
+    },
+    "T_train": 40,
+    "T_val": 200,
+    "epochs": 19000,
+    "epoch_steps": 1000,
+    "lr": 5e-06,
+    "lr_decay": 0.1,
+    "weight_decay": 0.0,
+    "discount": 0.75,
+    "reward": "improve",
+    "batch_size": 4,
+    "val_batch_size": 20,
+    "train_data": {
+      "FILES": {
+        "path": "data/TravellingSalesman-m1-n15/*.xml"
+      }
+    },
+    "val_data": {
+      "FILES": {
+        "path": "data/TravellingSalesman-m1-n20/*.xml"
+      }
+    }
+  },
+  "seed": 0,
+  "model_dir": "models/TSP_duplicates_tour_cat_19000_1118595",
+  "pretrained_dir": null,
+  "training_arguments": {
+    "model_dir": "models/TSP_duplicates_tour_cat_19000_1118595",
+    "seed": 0,
+    "logging_steps": 10,
+    "checkpoint_steps": 5000,
+    "num_workers": 0,
+    "no_bar": false,
+    "from_last": false,
+    "pretrained_dir": null,
+    "config": "models/TSP_duplicates_tour_cat_19000_1118595/config.json",
+    "results_dir": "results"
+  },
+  "optimizer": {
+    "name": "Adam",
+    "gradient_clip_norm": 1.0,
+    "planned_scheduler_steps": 95000
+  },
+  "initial_optimizer_step": 0,
+  "initial_weights_sha256": "7596b58993c816eecab727bc73d79e727db78f56a7773779ecde54b5dfb92d03",
+  "git_commit": "d56ff942fa81bb170538291a8531410c193604d1",
+  "git_status": "?? logs/ainfanta_otros_TSP_duplicates_tour_cat_19000_1118595.err\n?? logs/ainfanta_otros_TSP_duplicates_tour_cat_19000_1118595.out\n?? logs/ainfanta_otros_TSP_duplicates_tour_mul_19000_1118587.err\n?? logs/ainfanta_otros_TSP_duplicates_tour_mul_19000_1118587.out\n?? models/TSP_duplicates_tour_cat_19000_1118595/\n?? models/TSP_duplicates_tour_mul_19000_1118587/\n?? results/assigment_models_TSP_duplicates_tour_mul_19000_1118587_epochs.json\n?? results/diagnostics_TSP_duplicates_tour_cat_19000_1118595/\n?? results/diagnostics_TSP_duplicates_tour_mul_19000_1118587/\n?? results/models_TSP_duplicates_tour_mul_19000_1118587_epochs.json",
+  "source_sha256": {
+    "train.py": "ad2b35544d100f9e7ee02829271a7c7acf66941c24667e9a1b4d16639bdaff1a",
+    "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/csp/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/csp/constraints.py": "3151b1bf8e678cb9e462f6bb8579af64310959210553c9178f9b54caf95295d9",
+    "src/csp/csp_data.py": "fe884f89eb669b61e2eac7d29da95beca2659e1651d8fcccb60504f10f1fb84f",
+    "src/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/data/dataset.py": "6a655fdb20a34e30bb3c84cd5d546a1893a4594e43eef49173c760eb1ed68aaa",
+    "src/data/generators.py": "3197bbfbb0b8495bf8bb2fa65be812e9554644339f6f917119ca9a5df7e80297",
+    "src/data/intension.py": "9231085c45b2d5e501d1cb997bd7998a1bdb6a54d13aaecafb64d5d1b4d194ba",
+    "src/data/tuple_generator.py": "54362ce6cd22ead938efa664c92a4b46cd003f3578c6173de0978fc0fae0bd25",
+    "src/data/xparser.py": "d81cf1330e7040470e4fd8af24f5d1e7e29130b0cec96b84e7f06ff7a987e18b",
+    "src/model/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/model/layers.py": "8e9a6126e5735a5b51eef7f06ad15f985d0002a793f13b8147627b7d628a4279",
+    "src/model/loss.py": "ac9a99a8caa3fd130d346b0f62804778d070dff617f5c3e08e7c32b6e7a1fa76",
+    "src/model/model.py": "430e7951198f3cb41146ec980e2d75213821eb2216db21ac0ed9c902e34a3e23",
+    "src/utils/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/utils/assignment_logging.py": "05f31284d3dcd47797213150381535180cc3f3febb2acb760b7a19834df103d8",
+    "src/utils/config_utils.py": "26232aa4082d12ff48498c8ae2aa3faa89499043ae63b2e984ceefe3c02ccc3e",
+    "src/utils/data_utils.py": "d258c7933f627f4087027f438052397881a0719019f20cf9807a05e22573881e",
+    "src/utils/diagnostic_probes.py": "14a1bd42d901284c0ac3641fc111451cb30497c1e183163277be7a818617b756",
+    "src/utils/rb_utils.py": "a66e324bf3836aa757ae215274d305cf787aaf0ebfb79fd6e4e3e7ac22489006",
+    "src/utils/training_diagnostics.py": "4e39fb9378429ece5dae1cbf9fb79484d36591f79bb77f540021e8fedb1f6dfc"
+  },
+  "environment": {
+    "python": "3.9.25",
+    "platform": "Linux-5.14.0-741.29.1.el9_9.x86_64-x86_64-with-glibc2.34",
+    "packages": {
+      "torch": "2.5.1+cu121",
+      "numpy": "1.26.4",
+      "torch-geometric": "2.6.1",
+      "torch-scatter": "2.1.2+pt25cu121"
+    },
+    "device": "cuda:0",
+    "gpu": "NVIDIA H100 NVL",
+    "cuda": "12.1",
+    "cudnn": 90100,
+    "amp_enabled": true,
+    "deterministic_algorithms": false,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "matmul_allow_tf32": false,
+    "cudnn_allow_tf32": true,
+    "slurm_job_id": "1118595",
+    "slurm_job_name": "TSP_duplicates_tour_cat_19000"
+  },
+  "ordered_train_files": [
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-00.xml",
+      "sha256": "36b4125f046a3ed7c424975186b21c1e16431e655ce8dabe88b53dcda19702c3"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-01.xml",
+      "sha256": "8c1078c02568fdd3410ccb9e9aa5576127ffc14c36f99c9ef34b098027e69c19"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-02.xml",
+      "sha256": "d725662dea736de7267597dea0a9e2d674ba6e21e382757f07b467b037d172ee"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-03.xml",
+      "sha256": "56e8788597b9de22095e7dd4babef44193ec56e332f4c175aed0c3e051c399a2"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-04.xml",
+      "sha256": "73ade7cb56da99410df2803e6efb88172e6693a38dd4e81275eda459d45de6d2"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-05.xml",
+      "sha256": "0b56501e482b8afc2efbf2bb5c7d7b043800aa64a8a535ac10674ad070040edb"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-06.xml",
+      "sha256": "5c29e0db769a608c7460f67fe4313a4f9b1e2cc082faf582b3e1b4afdda0182d"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-07.xml",
+      "sha256": "a6c12e18463366a9b29f5e757fbbf21e4dd12632a69f8aa34606188325706d6d"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-08.xml",
+      "sha256": "188240dd12339578c79581a771fb1a8a2a81e26c55eec1ea31e1f82381653f36"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-09.xml",
+      "sha256": "176806c29c92e8449fe111849a2b2b734428728d8b31574b46820ecb856ac570"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-10.xml",
+      "sha256": "d01f0613599453c3ef28f0fa7906688962bdb4a13ce1cfb64665c22ca6285744"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-11.xml",
+      "sha256": "f4caa5843b9410bbf0c4556dd4da4478dbb3a0cef1be36f056c4faa542c33746"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-12.xml",
+      "sha256": "c8c8a49b0dbd05f6b3cb1a71a180d8475d5a8735be677c77d8d94452faafb3d0"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-13.xml",
+      "sha256": "d0e8eda0c31499b55f76c9ce8943deb1a64446b1baa75f75d9401594bbc8bb5b"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-14.xml",
+      "sha256": "2ad78ee366f7c1ff69301b12dea3221c358809b0ad795f0ede9753c4525542b9"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-15.xml",
+      "sha256": "176190279f6cc243ca497892bd620ef358d55557e70e48235300961cf102ae6d"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-16.xml",
+      "sha256": "be53171e61532844eac838aa80f65402de0db62eed25a8104c15a352c0db97e1"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-17.xml",
+      "sha256": "ed7c47067ae2ecab7734152f8151e1b5eddac412dc4ed5c88c63f380d69e0b16"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-18.xml",
+      "sha256": "2f03ab32b0b63e1586d8e53ed680305d2162a42a9ecc5f19844f6bd9f22831b2"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-19.xml",
+      "sha256": "e0e7b04c6d9c4cfda353b62f952b62a8d7b07c6de3628bc0944a56a14236ff75"
+    }
+  ],
+  "ordered_validation_files": [
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-00.xml",
+      "sha256": "5ca7ec9730f55f2b70391bdf6435af8e1b53c854db06b5e188084d9928632f0a"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-01.xml",
+      "sha256": "057e40256990727c37d68e0452333f66551e0f1b14018601a36f590ef14f4807"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-02.xml",
+      "sha256": "ea09daadc72703777c5f2030b1eb8413ee5b3776dadbeb08a49733a1e977b97d"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-03.xml",
+      "sha256": "a49342874d2a36b32251e67b203a7a01942c35bb86ae877ad7d5c63ce6b72b52"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-04.xml",
+      "sha256": "ce0d4596d84be1143822fd858c0d3ad20fe0c6fa59c9340de2b1cc9029e0c474"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-05.xml",
+      "sha256": "af38c82afa35e0b33fe9ac48763d63beca707813b9b56ed0e114ecac64dca656"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-06.xml",
+      "sha256": "d59e3d2bb0c3ff33970cdf1f4403a69dcea34a827d1c3a3d622826f43b71229f"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-07.xml",
+      "sha256": "675a7189eb741c65a4737b444f31e782b2c7bb20d14cf799af43c8b493e43b2f"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-08.xml",
+      "sha256": "047711d347be88b384de4ceccfa65d4e5fe04a2263b50120272646a9b87abbb7"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-09.xml",
+      "sha256": "5f0abdf5aa3e7f186e11420408852f3b2e278a7b46fe265f9bfd6213b6aac84e"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-10.xml",
+      "sha256": "889197a179788a89b7700227b993a76ace711a66cbd7111f9102abedf1d88e7d"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-11.xml",
+      "sha256": "7f44352e98ddfeeae94059590f28f4385d3b016437bb26781488d70d7580b3e0"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-12.xml",
+      "sha256": "6a2b11be221fc43dc7da5d8deac8a5653d4483090e8c7d76b66cb0f3605fdfe5"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-13.xml",
+      "sha256": "26c854d54d08b2da1990951ec8516bce5f905506026f39520f199cd6d8c347dd"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-14.xml",
+      "sha256": "fa6fdd273a0ed1c86b0a2856907b9a9e4ea514cd2e52fe97fc36be7c29269a6f"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-15.xml",
+      "sha256": "634e11d5346a92f21ca7e529c3e37cafb6344bd75d4e703d547fc080f7f4b699"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-16.xml",
+      "sha256": "e10b89f9d97fe28de8012466c3851e71d5f02145ff5c723bd7fa411f83ec4928"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-17.xml",
+      "sha256": "0033e746f3351782912b8319a92e2be8145c878b26b136dba0eb418609100d95"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-18.xml",
+      "sha256": "08a025c8cd74eccb42695b5176b481e8625cdcde528d527085c9c4165e1c6ef4"
+    },
+    {
+      "path": "data/TravellingSalesman-m1-n20/TravellingSalesman-20-30-19.xml",
+      "sha256": "bc85f2233021f5ec65dca0ed08cd3552d5876fc3bdc1564a5dde2e913d90afab"
+    }
+  ],
+  "frequency": {
+    "epoch_summary": 1,
+    "traces": 10,
+    "probes": 100
+  },
+  "trace_instances": [
+    "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-00.xml",
+    "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-01.xml",
+    "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-02.xml"
+  ],
+  "probe_seed": 0,
+  "probe_definitions": [
+    {
+      "instance": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-00.xml",
+      "initial_assignment": [
+        0,
+        9,
+        7,
+        4,
+        4,
+        0,
+        1,
+        0,
+        2,
+        12,
+        9,
+        13,
+        7,
+        9,
+        14
+      ],
+      "forced_prefix": [
+        [
+          0,
+          2,
+          3,
+          5,
+          6,
+          4,
+          1,
+          11,
+          12,
+          13,
+          9,
+          7,
+          8,
+          10,
+          10
+        ],
+        [
+          0,
+          2,
+          3,
+          5,
+          6,
+          4,
+          1,
+          11,
+          12,
+          13,
+          9,
+          7,
+          8,
+          10,
+          14
+        ]
+      ],
+      "candidates": {
+        "nearest_neighbor": [
+          0,
+          2,
+          3,
+          5,
+          6,
+          4,
+          1,
+          11,
+          12,
+          13,
+          9,
+          7,
+          8,
+          10,
+          14
+        ],
+        "duplicate": [
+          0,
+          2,
+          3,
+          5,
+          6,
+          4,
+          1,
+          11,
+          12,
+          13,
+          9,
+          7,
+          8,
+          10,
+          10
+        ]
+      },
+      "candidate_metrics": {
+        "nearest_neighbor": {
+          "objective": 123.0,
+          "tour_cost": 123.0,
+          "duplicate_penalty": 0.0,
+          "missing_edge_penalty": 0.0,
+          "feasible": true
+        },
+        "duplicate": {
+          "objective": 652.0,
+          "tour_cost": 111.0,
+          "duplicate_penalty": 1.0,
+          "missing_edge_penalty": 1.0,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "instance": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-01.xml",
+      "initial_assignment": [
+        0,
+        9,
+        8,
+        8,
+        14,
+        4,
+        12,
+        10,
+        0,
+        5,
+        12,
+        8,
+        0,
+        11,
+        10
+      ],
+      "forced_prefix": [
+        [
+          0,
+          3,
+          4,
+          6,
+          8,
+          9,
+          5,
+          1,
+          2,
+          10,
+          12,
+          13,
+          14,
+          11,
+          11
+        ],
+        [
+          0,
+          3,
+          4,
+          6,
+          8,
+          9,
+          5,
+          1,
+          2,
+          10,
+          12,
+          13,
+          14,
+          11,
+          7
+        ]
+      ],
+      "candidates": {
+        "nearest_neighbor": [
+          0,
+          3,
+          4,
+          6,
+          8,
+          9,
+          5,
+          1,
+          2,
+          10,
+          12,
+          13,
+          14,
+          11,
+          7
+        ],
+        "duplicate": [
+          0,
+          3,
+          4,
+          6,
+          8,
+          9,
+          5,
+          1,
+          2,
+          10,
+          12,
+          13,
+          14,
+          11,
+          11
+        ]
+      },
+      "candidate_metrics": {
+        "nearest_neighbor": {
+          "objective": 108.0,
+          "tour_cost": 108.0,
+          "duplicate_penalty": 0.0,
+          "missing_edge_penalty": 0.0,
+          "feasible": true
+        },
+        "duplicate": {
+          "objective": 558.0,
+          "tour_cost": 107.0,
+          "duplicate_penalty": 1.0,
+          "missing_edge_penalty": 1.0,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "instance": "data/TravellingSalesman-m1-n15/TravellingSalesman-15-30-02.xml",
+      "initial_assignment": [
+        0,
+        2,
+        1,
+        12,
+        0,
+        8,
+        1,
+        4,
+        7,
+        6,
+        6,
+        0,
+        0,
+        1,
+        0
+      ],
+      "forced_prefix": [
+        [
+          0,
+          1,
+          3,
+          7,
+          6,
+          4,
+          5,
+          2,
+          8,
+          9,
+          10,
+          13,
+          11,
+          12,
+          12
+        ],
+        [
+          0,
+          1,
+          3,
+          7,
+          6,
+          4,
+          5,
+          2,
+          8,
+          9,
+          10,
+          13,
+          11,
+          12,
+          14
+        ]
+      ],
+      "candidates": {
+        "nearest_neighbor": [
+          0,
+          1,
+          3,
+          7,
+          6,
+          4,
+          5,
+          2,
+          8,
+          9,
+          10,
+          13,
+          11,
+          12,
+          14
+        ],
+        "duplicate": [
+          0,
+          1,
+          3,
+          7,
+          6,
+          4,
+          5,
+          2,
+          8,
+          9,
+          10,
+          13,
+          11,
+          12,
+          12
+        ]
+      },
+      "candidate_metrics": {
+        "nearest_neighbor": {
+          "objective": 125.0,
+          "tour_cost": 125.0,
+          "duplicate_penalty": 0.0,
+          "missing_edge_penalty": 0.0,
+          "feasible": true
+        },
+        "duplicate": {
+          "objective": 661.0,
+          "tour_cost": 120.0,
+          "duplicate_penalty": 1.0,
+          "missing_edge_penalty": 1.0,
+          "feasible": false
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "reward": "max(0, (minimum objective before step t - objective[t]) / big_m)",
+    "return": "G[t] = sum(discount**(k-t) * reward[k], k=t..T)",
+    "negative_log_probability": "-sum_j log(p[j, sampled_city] + 1e-5), fixed-variable p=1; same as loss",
+    "loss": "mean(G * negative_log_probability); mean(G) * return_weighted_negative_log_probability",
+    "initialization": "step 0: reward=0; return/log_probability/loss/entropy/changed_fraction=null",
+    "entropy": "mean variable entropy / log(domain_size), excluding the fixed variable; domains of size 1 contribute 0",
+    "unique_assignment_ratio": "distinct complete assignments among steps 0..T divided by T+1",
+    "feasible": "duplicates=0 and missing_edges=0 and unsat_count=0",
+    "best": "earliest minimum configured objective, including initialization",
+    "stats": "count includes nonfinite observations; mean/std/min/max use only finite observations; std is population std",
+    "probe": "teacher-forced fixed contexts, eval mode, training precision, no sampled actions; RNG state preserved",
+    "optimizer_step": "attempted update counter; skipped updates are recorded separately",
+    "trace_optimizer_step": "the update using this rollout; assignments were sampled BEFORE that update"
+  }
+}
